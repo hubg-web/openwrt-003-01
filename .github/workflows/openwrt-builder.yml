@@ -30,7 +30,7 @@ env:
 
 jobs:
   build:
-    runs-on: [self-hosted, linux, x64, do, sfo3, openwrt]
+    runs-on: [self-hosted, amd, 05]
 
     steps:
     - name: Checkout

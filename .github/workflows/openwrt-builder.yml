@@ -30,7 +30,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: [self-hosted, linux, x64, do, sfo3, openwrt]
 
     steps:
     - name: Checkout

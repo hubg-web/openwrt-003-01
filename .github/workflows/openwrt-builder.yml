@@ -77,6 +77,23 @@ jobs:
         chmod +x $DIY_P2_SH
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
+        
+    # 禁用 Transmission 全家桶，防止构建失败
+    - name: Disable problematic transmission packages
+      shell: bash
+      run: |
+        cd openwrt
+        echo ">>> Disabling transmission-related packages"
+        PKGS="transmission transmission-cli transmission-daemon transmission-web-control luci-app-transmission"
+        for pkg in $PKGS; do
+          ./scripts/config -d "PACKAGE_${pkg}" || true
+          sed -i "/^CONFIG_PACKAGE_${pkg}[=m|=y]/d" .config || true
+          echo "# CONFIG_PACKAGE_${pkg} is not set" >> .config
+        done
+        make defconfig
+        echo "After sanitize:"
+        grep transmission .config || echo "(none)"
+
 
     - name: Download package
       id: package

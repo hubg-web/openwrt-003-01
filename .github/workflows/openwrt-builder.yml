@@ -57,12 +57,25 @@ jobs:
         git clone $REPO_URL -b $REPO_BRANCH openwrt
         ln -sf /workdir/openwrt $GITHUB_WORKSPACE/openwrt
 
+   
+    
+        # 加强版：清理旧 feeds 缓存 + 更新 + 安装 + 执行自定义脚本
     - name: Load custom feeds
       run: |
         [ -e $FEEDS_CONF ] && mv $FEEDS_CONF openwrt/feeds.conf.default
         chmod +x $DIY_P1_SH
         cd openwrt
+
+        echo ">>> Cleaning old feeds to avoid version conflicts"
+        ./scripts/feeds clean
+
+        echo ">>> Updating and installing all feeds"
+        ./scripts/feeds update -a
+        ./scripts/feeds install -a
+
+        echo ">>> Running user custom feed script"
         $GITHUB_WORKSPACE/$DIY_P1_SH
+
 
     - name: Update feeds
       run: cd openwrt && ./scripts/feeds update -a
@@ -77,6 +90,7 @@ jobs:
         chmod +x $DIY_P2_SH
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
+    
         
     # 禁用 Transmission 全家桶，防止构建失败
     - name: Disable problematic transmission packages

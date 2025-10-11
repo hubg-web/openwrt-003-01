@@ -30,7 +30,8 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: self-hosted
+
 
     steps:
     - name: Checkout
@@ -49,6 +50,18 @@ jobs:
         sudo timedatectl set-timezone "$TZ"
         sudo mkdir -p /workdir
         sudo chown $USER:$GROUPS /workdir
+        
+    - name: Clean disk space (free ~10 GB)
+      run: |
+        echo "Before cleanup:"
+        df -hT
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+        sudo apt-get clean
+        sudo rm -rf /home/runner/.cache || true
+        docker system prune -af || true
+        echo "After cleanup:"
+        df -hT
+
 
     - name: Clone source code
       working-directory: /workdir
@@ -117,6 +130,13 @@ jobs:
         make download -j8
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
+
+    - name: Clean OpenWrt build cache
+      run: |
+        cd openwrt
+        make clean
+        make dirclean
+
 
     - name: Compile the firmware
       id: compile

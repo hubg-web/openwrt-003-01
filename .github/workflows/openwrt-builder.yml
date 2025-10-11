@@ -62,6 +62,11 @@ jobs:
         echo "After cleanup:"
         df -hT
 
+    - name: Clean previous build directory
+      run: |
+        echo "Cleaning old OpenWrt source if exists..."
+        sudo rm -rf /workdir/openwrt
+        sudo rm -rf $GITHUB_WORKSPACE/openwrt
 
     - name: Clone source code
       working-directory: /workdir

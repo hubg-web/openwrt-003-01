@@ -155,7 +155,18 @@ jobs:
         chmod +x $DIY_P2_SH
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
-    
+        
+    #关闭已知易出问题的大包（你之前卡过 samba36）    
+    - name: Disable problematic big packages
+      shell: bash
+      run: |
+        cd openwrt
+        for p in samba36 nfs-kernel-server amule amuled amule-utils amule-utils-gui amule-webui luci-app-amule; do
+          ./scripts/config -d "PACKAGE_${p}" || true
+          sed -i "/^CONFIG_PACKAGE_${p}[=m|=y]/d" .config || true
+          echo "# CONFIG_PACKAGE_${p} is not set" >> .config
+        done
+        make defconfig    
         
     # 禁用 Transmission 全家桶，防止构建失败
     - name: Disable problematic transmission packages

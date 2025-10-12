@@ -13,7 +13,7 @@ env:
   #REPO_URL: https://github.com/coolsnowwolf/lede
   #REPO_BRANCH: master
 
-  # 方案 B：官方 OpenWrt 稳定分支（如需切换请改成这两行）
+  # 方案 B：官方 OpenWrt 稳定分支
   REPO_URL: https://github.com/openwrt/openwrt
   REPO_BRANCH: openwrt-23.05
 
@@ -139,6 +139,13 @@ jobs:
         echo ">>> list incomplete downloads (if any)"
         find dl -size -1024c -printf '%p -> %k KB\n' || true
 
+    # 新增：自动应答所有 [NEW] 选项，避免卡住
+    - name: Sync new kernel options (avoid NEW prompts)
+      run: |
+        cd openwrt
+        make defconfig
+        yes "" | make oldconfig || true
+
     - name: Compile (tee logs & fallback)
       id: compile
       shell: bash
@@ -148,7 +155,7 @@ jobs:
 
         echo ">>> pre-sync kernel options (safety)"
         # 再兜底一次，避免出现 [NEW] 交互导致无输出卡住
-        yes "" | make oldconfig
+        yes "" | make oldconfig || true
 
         echo "$(nproc) thread compile"
         # 并行编译：记录全量日志
@@ -167,7 +174,6 @@ jobs:
         grep '^CONFIG_TARGET.*DEVICE.*=y' .config | sed -r 's/.*DEVICE_(.*)=y/\1/' > DEVICE_NAME || true
         [ -s DEVICE_NAME ] && echo "DEVICE_NAME=_$(cat DEVICE_NAME)" >> "$GITHUB_ENV"
         echo "FILE_DATE=_$(date +'%Y%m%d%H%M')" >> "$GITHUB_ENV"
-
 
     - name: Upload build logs
       uses: actions/upload-artifact@v4

@@ -145,6 +145,11 @@ jobs:
       run: |
         set -e
         cd openwrt
+
+        echo ">>> pre-sync kernel options (safety)"
+        # 再兜底一次，避免出现 [NEW] 交互导致无输出卡住
+        yes "" | make oldconfig
+
         echo "$(nproc) thread compile"
         # 并行编译：记录全量日志
         if ! ( make -j"$(nproc)" 2>&1 | tee build_full.log ); then
@@ -162,6 +167,7 @@ jobs:
         grep '^CONFIG_TARGET.*DEVICE.*=y' .config | sed -r 's/.*DEVICE_(.*)=y/\1/' > DEVICE_NAME || true
         [ -s DEVICE_NAME ] && echo "DEVICE_NAME=_$(cat DEVICE_NAME)" >> "$GITHUB_ENV"
         echo "FILE_DATE=_$(date +'%Y%m%d%H%M')" >> "$GITHUB_ENV"
+
 
     - name: Upload build logs
       uses: actions/upload-artifact@v4
